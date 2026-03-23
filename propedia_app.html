@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<title>Προπαίδεια Practice</title>
+<style>
+body { font-family: Arial; text-align:center; background:#f4f6f8; }
+.container { max-width:700px; margin:auto; padding:20px; }
+button { padding:10px; margin:5px; font-size:16px; }
+.hidden { display:none; }
+.correct { color:green; }
+.wrong { color:red; }
+.card { display:inline-block; width:80px; height:80px; margin:5px;
+background:#3498db; color:white; font-size:18px;
+line-height:80px; cursor:pointer; }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🎯 Προπαίδεια Practice</h1>
+
+<p>Διάλεξε επίπεδο:</p>
+
+<button onclick="startGame(5)">Εύκολο (μέχρι ×5)</button>
+<button onclick="startGame(8)">Μέτριο (μέχρι ×8)</button>
+<button onclick="startGame(10)">Δύσκολο</button>
+
+<div id="quiz" class="hidden">
+<h2 id="q"></h2>
+<input id="ans" type="number">
+<br>
+<button onclick="check()">Απάντηση</button>
+<p id="feedback"></p>
+<p>Σκορ: <span id="score">0</span></p>
+</div>
+
+<hr>
+
+<h2>🧠 Memory</h2>
+<div id="memory"></div>
+
+<hr>
+
+<h2>🔐 Escape Room</h2>
+<p id="escapeQ"></p>
+<input id="escapeAns">
+<button onclick="checkEscape()">OK</button>
+<p id="escapeMsg"></p>
+
+</div>
+
+<script>
+
+let max=5,a,b,score=0;
+
+function startGame(level){
+ max=level;
+ document.getElementById("quiz").classList.remove("hidden");
+ newQ();
+}
+
+function newQ(){
+ a=Math.ceil(Math.random()*max);
+ b=Math.ceil(Math.random()*max);
+ q.innerText=a+" × "+b;
+}
+
+function check(){
+ let val=ans.value;
+ if(val==a*b){
+  feedback.innerText="✔ Σωστό!";
+  feedback.className="correct";
+  score++;
+ } else {
+  feedback.innerText="✘ "+(a*b);
+  feedback.className="wrong";
+ }
+ document.getElementById("score").innerText=score;
+ ans.value="";
+ newQ();
+}
+
+let values=["2×3","6","4×2","8","5×2","10","3×4","12"];
+values.sort(()=>Math.random()-0.5);
+let selected=[];
+
+values.forEach(v=>{
+ let d=document.createElement("div");
+ d.className="card";
+ d.innerText="?";
+
+ d.onclick=()=>{
+  if(d.innerText!=="?") return;
+  d.innerText=v;
+  selected.push({d,v});
+
+  if(selected.length==2){
+    setTimeout(()=>{
+      let [x,y]=selected;
+      if(eval(x.v.replace("×","*"))==y.v || eval(y.v.replace("×","*"))==x.v){
+        x.d.style.background="green";
+        y.d.style.background="green";
+      } else {
+        x.d.innerText="?";
+        y.d.innerText="?";
+      }
+      selected=[];
+    },700);
+  }
+ };
+
+ memory.appendChild(d);
+});
+
+let step=0;
+let questions=[
+ {q:"2×3",a:"6"},
+ {q:"5×4",a:"20"},
+ {q:"3×6",a:"18"}
+];
+
+function loadEscape(){
+ escapeQ.innerText="Λύσε για να προχωρήσεις: "+questions[step].q;
+}
+
+function checkEscape(){
+ if(escapeAns.value==questions[step].a){
+  step++;
+  escapeMsg.innerText="✔ Σωστό!";
+  if(step<questions.length){
+    loadEscape();
+  } else {
+    escapeMsg.innerText="🎉 Διέφυγες!";
+  }
+ } else {
+  escapeMsg.innerText="Λάθος, ξαναδοκίμασε";
+ }
+ escapeAns.value="";
+}
+
+loadEscape();
+
+</script>
+
+</body>
+</html>
